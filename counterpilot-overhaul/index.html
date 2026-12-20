@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CounterPilot — Ask. Approve. Done — with a receipt.</title>
+<style>body{font-family:system-ui;margin:0;background:#0f1420;color:#eef2f8}
+header,main{max-width:900px;margin:auto;padding:16px}nav button{margin:2px;padding:8px 12px;border-radius:20px;border:1px solid #6b7fa3;background:#1b2436;color:#eef2f8;cursor:pointer}
+nav button.on{background:#2563eb;color:#fff}.card{background:#1b2436;border:1px solid #6b7fa3;border-radius:14px;padding:16px;margin:12px 0}
+button.act{background:#2563eb;color:#fff;border:0;padding:8px 14px;border-radius:10px;cursor:pointer}
+.receipt{border:1px dashed #7ee2a0;padding:10px;border-radius:10px;margin-top:8px;font-family:monospace}
+.tag{color:#ffd479}input[type=range]{width:100%}:focus-visible{outline:3px solid #ffd479;outline-offset:2px}.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:#2563eb;color:#fff;padding:8px;z-index:9}</style></head><body>
+<a class="skip" href="#app">Skip to content</a><header><h1>CounterPilot</h1><p>Ask. Approve. Done — with a receipt.<br>
+<span class="tag" id="trust"></span></p><nav id="tabs" aria-label="CounterPilot screens"></nav></header>
+<main id="app" tabindex="-1"></main>
+<section id="receipt-log" class="card" aria-label="Receipt log" hidden style="max-width:900px;margin:12px auto"><h2>Receipt log (<span id="receipt-count">0</span>)</h2><ol id="receipt-items"></ol><p><button class="act" id="export-log"></button> <span id="export-helper"></span></p></section>
+<footer id="honest-limits" style="max-width:900px;margin:12px auto"></footer>
+<script type="module">
+// Entry: pre-bundled dist/app.js (npm run build, esbuild) opens the
+// real react-lang Renderer directly in the browser (Neto msg_10264
+// P2b). If the bundle is missing, the static fallback shell below
+// renders the same 5 screens so the demo never dies blank.
+let reactLangLoaded = false;
+try { await import("./dist/app.js"); reactLangLoaded = true; }
+catch (e) { console.warn("bundled entry unavailable, static fallback shell", e); }
+import { COPY } from "./src/copy.mjs";
+import { approvalReceipt, restoreReceiptChain } from "./src/core.mjs";
+import { SESSION_KEY, serializeSession, parseSession } from "./src/session-store.mjs";
+import { DEMO_FIXTURES } from "./src/fixtures.mjs";
+document.getElementById("trust").textContent = COPY.trustLine + " " + COPY.labels.receiptHelper;
+document.getElementById("honest-limits").innerHTML =
+  COPY.labels.honestLimits.map(l => `<p>${l}</p>`).join("");
+document.getElementById("export-log").textContent = COPY.labels.exportLog;
+document.getElementById("export-helper").textContent = COPY.labels.exportHelper;
+// Fallback persistence (Turn 5): same session key/format as the React
+// shell, restored only when the bundle failed so the two shells never
+// double-restore. parseSession validates the whole hash chain first;
+// a tampered payload is discarded whole (fail-closed), never half-trusted.
+const KIND_SCREEN = { reorder: "reorder", "reminder-draft": "ledger",
+  "cash-close": "cash-close", "price-proposal": "margin",
+  "price-proposal-reject": "margin" };
+let fallbackReceipts = [];
+let fallbackByScreen = {};
+function renderFallbackLog() {
+  document.getElementById("receipt-log").hidden = !fallbackReceipts.length;
+  document.getElementById("receipt-count").textContent = fallbackReceipts.length;
+  const ol = document.getElementById("receipt-items");
+  ol.innerHTML = "";
+  for (const r of fallbackReceipts) {
+    const li = document.createElement("li");
+    li.textContent = r.id + " · " + r.kind + " · " + r.detail;
+    ol.append(li);
+  }
+}
+function persistFallback() {
+  if (reactLangLoaded) return;
+  try { localStorage.setItem(SESSION_KEY,
+    serializeSession(fallbackByScreen, fallbackReceipts)); }
+  catch { /* storage blocked/full: session continues in memory */ }
+}
+if (!reactLangLoaded) {
+  try {
+    const saved = parseSession(localStorage.getItem(SESSION_KEY));
+    if (saved) {
+      restoreReceiptChain(saved.log);
+      fallbackReceipts = [...saved.log];
+      fallbackByScreen = { ...saved.receiptsByScreen };
+      renderFallbackLog();
+    }
+  } catch { /* corrupted/blocked storage: start clean */ }
+}
+document.getElementById("export-log").onclick = () => {
+  const blob = new Blob([JSON.stringify({ synthetic: true,
+    total: fallbackReceipts.length, receipts: fallbackReceipts }, null, 2)],
+    { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "counterpilot-audit-log.json"; a.click();
+  URL.revokeObjectURL(a.href);
+};
+function markDecided(screenId) {
+  const r = fallbackByScreen[screenId];
+  if (!r) return;
+  const btns = [...document.querySelectorAll("#app button.act")];
+  btns.forEach((b) => { b.disabled = true; });
+  if (btns[0]) {
+    btns[0].textContent = r.kind.endsWith("-reject") ? "Rejected ✓" : "Approved ✓";
+    btns[0].insertAdjacentHTML("afterend",
+      `<div class="receipt" role="status" aria-live="polite">🧾 ${r.id} · ${r.kind} · ${r.detail}<br><small>synthetic demo — no real transaction, nothing sent/ordered/paid</small></div>`);
+  }
+}
+function approve(btn, kind, detail) {
+  const screenId = KIND_SCREEN[kind];
+  if (screenId && fallbackByScreen[screenId]) { markDecided(screenId); return; }
+  const r = approvalReceipt(kind, DEMO_FIXTURES);
+  fallbackReceipts.push(r);
+  if (screenId) fallbackByScreen[screenId] = r;
+  renderFallbackLog();
+  persistFallback();
+  btn.disabled = true; btn.textContent = kind.endsWith("-reject") ? "Rejected ✓" : "Approved ✓";
+  btn.insertAdjacentHTML("afterend",
+    `<div class="receipt" role="status" aria-live="polite">🧾 ${r.id} · ${r.kind} · ${r.detail}<br><small>synthetic demo — no real transaction, nothing sent/ordered/paid</small></div>`);
+}
+window.approve = approve;
+const screens = {
+  [COPY.morningBrief.title]: () => `<div class="card"><h2>${COPY.morningBrief.title}</h2>
+    ${COPY.morningBrief.lines.map(l => `<p>${l}</p>`).join("")}</div>`,
+  [COPY.reorder.title]: () => `<div class="card"><h2>${COPY.reorder.title}</h2>
+    <p>${COPY.reorder.rule}</p><p>${COPY.reorder.history}</p>
+    <p>${COPY.reorder.row}</p>
+    <button class="act" onclick="approve(this,'reorder','draft PO from suggested row')">${COPY.reorder.approve}</button></div>`,
+  [COPY.ledger.title]: () => `<div class="card"><h2>${COPY.ledger.title}</h2>
+    <p>${COPY.ledger.largest}</p><p>${COPY.ledger.row}</p><p>${COPY.ledger.guardrail}</p>
+    <button class="act" onclick="approve(this,'reminder-draft','largest tab reminder draft')">${COPY.ledger.approve}</button></div>`,
+  [COPY.cashClose.title]: () => `<div class="card"><h2>${COPY.cashClose.title}</h2>
+    <p>${COPY.cashClose.formula}</p><p>${COPY.cashClose.row}</p>
+    <button class="act" onclick="approve(this,'cash-close','day reconciled, receipt issued')">${COPY.cashClose.approve}</button></div>`,
+  [COPY.margin.title]: () => `<div class="card"><h2>${COPY.margin.title}</h2>
+    <p>${COPY.margin.row}</p><p>${COPY.margin.guardrail}</p>
+    <label for="price-change">${COPY.margin.sliderLabel}: <b id="pct">+5%</b></label>
+    <input id="price-change" type="range" min="-20" max="30" value="5"
+      oninput="document.getElementById('pct').textContent=(this.value>=0?'+':'')+this.value+'%'">
+    <button class="act" onclick="approve(this,'price-proposal','draft price proposal, not applied')">${COPY.margin.approve}</button>
+    <button class="act" onclick="approve(this,'price-proposal-reject','rejected')">${COPY.labels.reject}</button></div>`,
+};
+if (!reactLangLoaded) { const nav = document.getElementById("tabs");
+Object.keys(screens).forEach((k, i) => {
+  const b = document.createElement("button"); b.textContent = k;
+  b.onclick = () => { [...nav.children].forEach(x => { x.classList.remove("on"); x.removeAttribute("aria-current"); });
+    b.classList.add("on"); b.setAttribute("aria-current","page");
+    document.title = k + " — CounterPilot";
+    document.getElementById("app").innerHTML = screens[k]();
+    markDecided({ [COPY.reorder.title]: "reorder", [COPY.ledger.title]: "ledger",
+      [COPY.cashClose.title]: "cash-close", [COPY.margin.title]: "margin" }[k]); };
+  nav.append(b); if (!i) b.click();
+});
+}
+</script></body></html>

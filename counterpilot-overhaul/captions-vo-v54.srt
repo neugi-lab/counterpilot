@@ -1,0 +1,74 @@
+1
+00:00:00,000 --> 00:00:04,516
+Before the first customer: yesterday two
+twenty-one, one stockout before
+
+2
+00:00:04,596 --> 00:00:08,920
+delivery, fifteen hundred owed, forty-
+three percent over thirty days.
+
+3
+00:00:09,000 --> 00:00:11,519
+Planned cover: two and a half days.
+
+4
+00:00:11,599 --> 00:00:13,598
+Actual: two point zero four.
+
+5
+00:00:13,678 --> 00:00:17,979
+Delivery: four. CounterPilot flags it and
+drafts forty-two.
+
+6
+00:00:18,059 --> 00:00:20,281
+Approve, edit, skip, or reject.
+
+7
+00:00:20,361 --> 00:00:23,920
+Nothing ordered; every decision leaves a
+receipt.
+
+8
+00:00:24,000 --> 00:00:29,228
+Oldest tabs first: two twenty-nine fresh,
+six forty-seven over thirty
+
+9
+00:00:29,308 --> 00:00:32,920
+days. Reminders stay drafts, never sent
+for you.
+
+10
+00:00:33,000 --> 00:00:38,273
+Night close: maths on screen, a ten-dollar
+gap flagged, bigger than a
+
+11
+00:00:38,353 --> 00:00:41,920
+typical credit sale. Investigate, do not
+shrug.
+
+12
+00:00:42,000 --> 00:00:44,496
+Milk: thinnest margin. Price idea:
+
+13
+00:00:44,576 --> 00:00:47,981
+locked plus-five draft; slider only
+simulates.
+
+14
+00:00:48,061 --> 00:00:51,920
+Receipts stay saved in this demo and
+export as JSON.
+
+15
+00:00:52,000 --> 00:00:56,541
+CounterPilot. Ask. Approve. Done, with a
+receipt and honest numbers
+
+16
+00:00:56,621 --> 00:00:58,000
+beside planned ones.

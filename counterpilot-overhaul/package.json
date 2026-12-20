@@ -1,0 +1,23 @@
+{
+  "description": "CounterPilot \u2014 Ask. Approve. Done \u2014 with a receipt. Synthetic-data demo for OpenUI Slow Burn.",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "counterpilot",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "build": "esbuild src/app.jsx --bundle --format=esm --minify --outfile=dist/app.js"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "@openuidev/react-lang": "^1.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
