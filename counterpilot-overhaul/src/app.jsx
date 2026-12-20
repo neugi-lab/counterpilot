@@ -36,12 +36,16 @@ const SCREENS = [
 const GATE_SCREENS = ["reorder", "ledger", "cash-close", "margin"];
 
 const navBtn = (on) => ({
-  margin: 2, padding: "10px 14px", minHeight: 44, borderRadius: 20,
-  border: "1px solid #6b7fa3", cursor: "pointer",
-  background: on ? "#2563eb" : "#1b2436", color: "#fff",
+  margin: 0, padding: "10px 14px", minHeight: 44,
+  borderRadius: "var(--radius)", border: "2px solid var(--ink)",
+  fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 15,
+  boxShadow: "var(--shadow-sm)", cursor: "pointer",
+  background: on ? "var(--ink)" : "var(--card)",
+  color: on ? "var(--ground)" : "var(--ink)",
 });
-const panel = { background: "#1b2436", border: "1px solid #6b7fa3",
-  borderRadius: 14, padding: 16, margin: "12px 0", color: "#eef2f8" };
+const panel = { background: "var(--card)", border: "2px solid var(--ink)",
+  borderRadius: "var(--radius)", boxShadow: "var(--shadow)",
+  padding: 20, margin: "16px 0", color: "var(--ink)" };
 
 function App() {
   const [screen, setScreen] = React.useState("morning-brief");
@@ -90,8 +94,8 @@ function App() {
 
   return (
     <div>
-      <p style={{ color: "#ffd479" }}>{COPY.trustLine}</p>
-      <p aria-live="polite">
+      <p style={{ color: "var(--flame)", fontWeight: 600 }}>{COPY.trustLine}</p>
+      <p aria-live="polite" style={{ fontFamily: "var(--font-display)", fontWeight: 800 }}>
         Approve gates completed: {approvedCount}/{GATE_SCREENS.length}
         {approvedCount === GATE_SCREENS.length ? " — every draft decided, every receipt issued." : ""}
       </p>
@@ -122,7 +126,9 @@ function App() {
           <h3>Receipt log ({trail.length})</h3>
           <ol>
             {trail.map((r) => (
-              <li key={r.id} style={{ fontFamily: "monospace" }}>
+              <li key={r.id} style={{ fontFamily: "var(--font-mono)", fontSize: 14,
+                padding: "8px 0", borderBottom: "1px solid var(--muted)",
+                overflowWrap: "break-word" }}>
                 {r.id} · {r.kind} · #{r.hash} · prev {r.prev}
               </li>
             ))}

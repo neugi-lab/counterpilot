@@ -6,8 +6,11 @@
 // Fix Ceto msg_20261216_10312 P3, approved Oto msg_20261216_10320 poin 3.
 import React from "react";
 
-const act = { background: "#2563eb", color: "#fff", border: 0,
-  padding: "10px 16px", minHeight: 44, borderRadius: 10, cursor: "pointer" };
+const act = { background: "var(--flame)", color: "#ffffff",
+  border: "2px solid var(--ink)", fontFamily: "var(--font-display)",
+  fontWeight: 800, fontSize: 16,
+  padding: "12px 20px", minHeight: 48, borderRadius: "var(--radius)",
+  boxShadow: "var(--shadow-sm)", cursor: "pointer" };
 
 export function GateButton({ label, kind, status, onApprove }) {
   const approved = status === "approved";

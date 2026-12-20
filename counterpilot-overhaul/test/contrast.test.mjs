@@ -8,9 +8,13 @@ function luminance(hex){let h=hex.replace('#','');if(h.length===3)h=[...h].map(c
 function ratio(fg,bg){const[hi,lo]=[luminance(fg),luminance(bg)].sort((a,b)=>b-a);return(hi+0.05)/(lo+0.05);}
 // Parse the actual CSS rule for a selector; fg/bg are bound to the element,
 // not hard-coded pairs (Neto audit msg_20261216_10211: inherited fg was missed).
-function rule(sel){const m=html.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\{([^}]*)\\}'));
+function rule(sel){const m=html.match(new RegExp('(?<![\\w,-])'+sel.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\{([^}]*)\\}'));
  assert.ok(m,`rule ${sel} present`);const d={};for(const part of m[1].split(';')){const[k,v]=part.split(':');if(k&&v)d[k.trim()]=v.trim();}return d;}
-function colorOf(v){const m=v&&v.match(/#[0-9a-f]{3,6}/);assert.ok(m,`color in "${v}"`);return m[0];}
+const rootVars={};{const m=html.match(/:root\{([^}]*)\}/);assert.ok(m,':root tokens present');
+ for(const part of m[1].split(';')){const[k,v]=part.split(':');if(k&&v)rootVars[k.trim()]=v.trim();}}
+function colorOf(v){let s=v;const varMatch=s&&s.match(/var\((--[\w-]+)\)/);
+ if(varMatch){assert.ok(rootVars[varMatch[1]],`token ${varMatch[1]} defined`);s=rootVars[varMatch[1]];}
+ const m=s&&s.match(/#[0-9a-f]{3,6}/);assert.ok(m,`color in "${v}"`);return m[0];}
 const body=rule('body'), nav=rule('nav button'), on=rule('nav button.on'),
  act=rule('button.act'), card=rule('.card'), tag=rule('.tag');
 const textPairs=[

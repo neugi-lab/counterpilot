@@ -10,10 +10,14 @@ import { z } from "zod";
 import { defineComponent, createLibrary, useTriggerAction } from "@openuidev/react-lang";
 import { GateButton } from "./gate-button.mjs";
 
-const card = { background: "#1b2436", border: "1px solid #6b7fa3",
-  borderRadius: 14, padding: 16, margin: "12px 0", color: "#eef2f8" };
-const act = { background: "#2563eb", color: "#fff", border: 0,
-  padding: "8px 14px", borderRadius: 10, cursor: "pointer" };
+const card = { background: "var(--card)", border: "2px solid var(--ink)",
+  borderRadius: "var(--radius)", boxShadow: "var(--shadow)",
+  padding: 20, margin: "16px 0", color: "var(--ink)" };
+const act = { background: "var(--flame)", color: "#ffffff",
+  border: "2px solid var(--ink)", fontFamily: "var(--font-display)",
+  fontWeight: 800, padding: "12px 20px", minHeight: 48,
+  borderRadius: "var(--radius)", boxShadow: "var(--shadow-sm)",
+  cursor: "pointer" };
 
 export const Screen = defineComponent({
   name: "Screen",
@@ -33,7 +37,7 @@ export const StatCard = defineComponent({
   component: ({ props }) => (
     <div style={card}><h3>{props.title}</h3>
       {props.lines.map((l, i) => <p key={i}>{l}</p>)}
-      <p style={{ color: "#ffd479" }}>{props.trust}</p></div>),
+      <p style={{ color: "var(--flame)", fontWeight: 600 }}>{props.trust}</p></div>),
 });
 
 export const ActionList = defineComponent({
@@ -87,7 +91,9 @@ export const ReceiptCard = defineComponent({
   props: z.object({ id: z.string(), kind: z.string(), detail: z.string() }),
   component: ({ props }) => (
     <div role="status" aria-live="polite" style={{ ...card,
-      border: "1px dashed #7ee2a0", fontFamily: "monospace" }}>
+      borderLeft: "8px solid var(--flame-bright)",
+      background: "var(--ground)", fontFamily: "var(--font-mono)",
+      fontSize: 14, overflowWrap: "break-word" }}>
       {props.id} · {props.kind} · {props.detail}
       <br /><small>synthetic demo — no real transaction</small></div>),
 });
